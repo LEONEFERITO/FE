@@ -34,8 +34,11 @@ export function JsonLd({ data }: { data: object | null }) {
 
 /** "오전 10시" 같은 사람 글 대신 기계용 시간 — data/business 의 영업시간 문구와 같은 값이다 */
 const OPENING_HOURS = [
-  { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Thursday", "Friday"], opens: "10:00", closes: "21:00" },
-  { "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday"], opens: "12:00", closes: "21:00" },
+  // 브레이크 타임(16–17시)으로 하루를 둘로 나눈다 — 2026-11-30 고객 변경
+  { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday"], opens: "10:00", closes: "16:00" },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday"], opens: "17:00", closes: "19:00" },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday"], opens: "12:00", closes: "16:00" },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday"], opens: "17:00", closes: "21:00" },
 ];
 
 /** 대표 전화 — "010-2434-7794 · 010-9291-0518" 의 첫 번호를 국제 표기(+82-10-…)로. 없으면 null */

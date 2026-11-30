@@ -87,10 +87,12 @@ export const BUSINESS_FIELDS: { key: keyof BusinessInfo; label: string }[] = [
 export const OFFLINE_SHOP = {
   name: "더맨리 (THE MANLY)",
   address: "경기도 수원시 영통구 매영로 425번길 1 1층 더맨리",
-  openDays: "월요일 / 목요일 / 금요일 / 토요일 / 일요일",
-  closedDays: "화요일 / 수요일",
-  weekdayHours: "평일 오전 10시 ~ 오후 21시",
-  weekendHours: "주말 정오 12시 ~ 오후 21시",
+  // 2026-11-30 고객 변경(더맨리 사이트와 같은 매장): 휴무 목 · 금, 평일 10–19시 · 주말 12–21시, 브레이크 16–17시
+  openDays: "월요일 / 화요일 / 수요일 / 토요일 / 일요일",
+  closedDays: "목요일 / 금요일",
+  weekdayHours: "평일 오전 10시 ~ 오후 7시",
+  weekendHours: "주말 정오 12시 ~ 오후 9시",
+  breakTime: "브레이크 타임 오후 4시 ~ 5시 (평일 · 주말 동일)",
   /** 네이버 지도 — 2026-10-20 고객 전달(naver.me 짧은 주소). 메인 "지도보기" 와 브랜드 페이지 VIEW MORE 가 연다 */
   mapUrl: "https://naver.me/xJGvF38R" as string | null,
   /**

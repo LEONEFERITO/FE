@@ -164,6 +164,7 @@ export function OfflineShop({
                 <span>휴무일 : {OFFLINE_SHOP.closedDays}</span>
                 <span>{OFFLINE_SHOP.weekdayHours}</span>
                 <span>{OFFLINE_SHOP.weekendHours}</span>
+                <span>{OFFLINE_SHOP.breakTime}</span>
               </dd>
             </div>
           </dl>
