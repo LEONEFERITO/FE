@@ -45,6 +45,44 @@ export interface SizeStats {
 
 export const sizeStats = (days: number) => request<SizeStats>("GET", `/api/admin/stats/sizes?days=${days}`);
 
+// ── 주문 · 매출 (2026-12-07) ────────────────────────────────
+
+/**
+ * 서버 AdminInsightService.SalesStats. 날짜는 한국 날짜(yyyy-MM-dd), 결제 시각 기준. 빈 날도 0 으로 채워 온다.
+ * orders = 결제된 주문 수(취소 제외) · paidKrw = 결제 금액(취소된 주문 포함) · refundedKrw = 환불(취소 · 반품) ·
+ * salesKrw = 결제 − 환불. 환불은 그 주문을 결제한 날에서 뺀다.
+ */
+export interface SalesDay {
+  date: string;
+  orders: number;
+  paidKrw: number;
+  refundedKrw: number;
+  salesKrw: number;
+}
+
+export interface SalesGroup {
+  key: string;
+  orders: number;
+  salesKrw: number;
+}
+
+export interface SalesStats {
+  from: string;
+  to: string;
+  /** cancelled — 결제 뒤 취소된 주문 수(orders 에는 없다) */
+  totals: { orders: number; cancelled: number; paidKrw: number; refundedKrw: number; salesKrw: number };
+  daily: SalesDay[];
+  /** 판매 금액 많은 순 10개 — 취소 제외, 교환 · 반품 전, 배송비 제외 */
+  products: { productId: string; productName: string; quantity: number; amountKrw: number }[];
+  /** 지금 상태 — PAID · IN_PRODUCTION · SHIPPED · DELIVERED · CANCELLED (없는 상태는 빠진다) */
+  statuses: SalesGroup[];
+  /** 결제 수단 — 카드 · 네이버페이 … (취소 제외) */
+  methods: SalesGroup[];
+}
+
+export const salesStats = (from: string, to: string) =>
+  request<SalesStats>("GET", `/api/admin/stats/sales?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+
 // ── 접속 통계 (서버 V51) ─────────────────────────────────────
 
 export interface VisitCount {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { ErrorNotice } from "@/components/admin/AdminProductList";
+import { Bars, Panel, RangePicker, Tile, WEEKDAY, defaultRange, num, weekdayOf, type DateRange } from "@/components/admin/StatsParts";
 import { visitStats, type VisitCount, type VisitStats } from "@/lib/console";
 import { SHOP_CONNECTED, ShopError } from "@/lib/shop";
 
@@ -19,24 +20,6 @@ import { SHOP_CONNECTED, ShopError } from "@/lib/shop";
 
 type State = { kind: "loading" } | { kind: "error"; code: string; message: string } | { kind: "ready"; s: VisitStats };
 
-/** 한국 날짜(yyyy-MM-dd) */
-const seoulToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
-const addDays = (date: string, n: number) => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-
-const PRESETS = [
-  { days: 1, label: "오늘" },
-  { days: 7, label: "최근 7일" },
-  { days: 30, label: "최근 30일" },
-  { days: 90, label: "최근 90일" },
-];
-
-const WEEKDAY = ["월", "화", "수", "목", "금", "토", "일"];
-
 const SOURCE_LABEL: Record<string, string> = {
   DIRECT: "직접 입력 · 즐겨찾기",
   NAVER: "네이버",
@@ -51,11 +34,8 @@ const SOURCE_LABEL: Record<string, string> = {
 
 const DEVICE_LABEL: Record<string, string> = { MOBILE: "휴대폰", TABLET: "태블릿", DESKTOP: "PC" };
 
-const num = (n: number) => new Intl.NumberFormat("ko-KR").format(n);
-
 export function AdminVisitStats() {
-  const today = seoulToday();
-  const [range, setRange] = useState({ from: addDays(today, -29), to: today });
+  const [range, setRange] = useState<DateRange>(defaultRange);
   const [state, setState] = useState<State>(
     SHOP_CONNECTED ? { kind: "loading" } : { kind: "error", code: "NOT_CONNECTED", message: "서버가 아직 연결되지 않았습니다." },
   );
@@ -75,69 +55,14 @@ export function AdminVisitStats() {
     };
   }, [range]);
 
-  const span = daysBetween(range.from, range.to) + 1;
-  const preset = range.to === today ? PRESETS.find((p) => p.days === span)?.days : undefined;
-
-  function pick(days: number) {
+  function change(next: DateRange) {
     setState({ kind: "loading" });
-    setRange({ from: addDays(today, -(days - 1)), to: today });
-  }
-
-  function custom(next: { from: string; to: string }) {
-    // 거꾸로 고르면 맞춰 주고, 366일을 넘으면 시작일을 당긴다(서버 한도)
-    let { from, to } = next;
-    if (!from || !to) return;
-    if (from > to) [from, to] = [to, from];
-    if (daysBetween(from, to) > 365) from = addDays(to, -365);
-    setState({ kind: "loading" });
-    setRange({ from, to });
+    setRange(next);
   }
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="기간" className="flex flex-wrap gap-2">
-          {PRESETS.map((p) => {
-            const on = preset === p.days;
-            return (
-              <button
-                key={p.days}
-                type="button"
-                aria-pressed={on}
-                onClick={() => pick(p.days)}
-                className={`ease-fluid inline-flex min-h-11 items-center rounded-full border px-5 text-sm transition-colors duration-300 ${
-                  on ? "border-accent bg-accent text-on-accent" : "border-interactive text-secondary hover:border-accent hover:text-primary"
-                }`}
-              >
-                {p.label}
-              </button>
-            );
-          })}
-        </div>
-        <span className="text-secondary flex flex-wrap items-center gap-2 text-xs sm:ml-2">
-          <label className="flex items-center gap-1.5">
-            <span className="sr-only">시작일</span>
-            <input
-              type="date"
-              value={range.from}
-              max={today}
-              onChange={(e) => custom({ from: e.target.value, to: range.to })}
-              className="text-primary border-interactive focus-visible:border-accent min-h-11 rounded-lg border bg-transparent px-2.5 text-sm tabular-nums"
-            />
-          </label>
-          ~
-          <label className="flex items-center gap-1.5">
-            <span className="sr-only">종료일</span>
-            <input
-              type="date"
-              value={range.to}
-              max={today}
-              onChange={(e) => custom({ from: range.from, to: e.target.value })}
-              className="text-primary border-interactive focus-visible:border-accent min-h-11 rounded-lg border bg-transparent px-2.5 text-sm tabular-nums"
-            />
-          </label>
-        </span>
-      </div>
+      <RangePicker range={range} onChange={change} />
 
       {state.kind === "loading" && <p aria-busy="true" className="text-muted text-sm">불러오는 중</p>}
       {state.kind === "error" && <ErrorNotice code={state.code} message={state.message} />}
@@ -161,9 +86,9 @@ function Report({ s }: { s: VisitStats }) {
     <div className="flex flex-col gap-8">
       {/* 숫자 셋 */}
       <dl className="grid gap-3 sm:grid-cols-3">
-        <Tile label="방문자" value={s.totals.visitors} hint="날마다 센 사람 수의 합" />
-        <Tile label="방문" value={sessions} hint="사이트에 들어온 횟수" />
-        <Tile label="본 페이지" value={s.totals.pageViews} hint={sessions ? `방문 한 번에 평균 ${(s.totals.pageViews / sessions).toFixed(1)}쪽` : ""} />
+        <Tile label="방문자" value={num(s.totals.visitors)} hint="날마다 센 사람 수의 합" />
+        <Tile label="방문" value={num(sessions)} hint="사이트에 들어온 횟수" />
+        <Tile label="본 페이지" value={num(s.totals.pageViews)} hint={sessions ? `방문 한 번에 평균 ${(s.totals.pageViews / sessions).toFixed(1)}쪽` : ""} />
       </dl>
 
       <Panel title="날짜별 방문" note={`${s.from} ~ ${s.to} · 한국 시간`}>
@@ -224,7 +149,7 @@ function Report({ s }: { s: VisitStats }) {
               {[...s.daily].reverse().map((d) => (
                 <tr key={d.date}>
                   <th scope="row" className="text-primary py-2 pr-4 text-left font-normal tabular-nums">
-                    {d.date} ({WEEKDAY[(new Date(`${d.date}T00:00:00Z`).getUTCDay() + 6) % 7]})
+                    {d.date} ({weekdayOf(d.date)})
                   </th>
                   <td className="py-2 pr-4 text-right tabular-nums">{num(d.visitors)}</td>
                   <td className="py-2 pr-4 text-right tabular-nums">{num(d.sessions)}</td>
@@ -240,66 +165,6 @@ function Report({ s }: { s: VisitStats }) {
         방문 = 사이트에 들어온 횟수(같은 창에서 이어 본 페이지는 한 번), 방문자 = 그날 들어온 사람 수입니다. 개인을 알아볼 수 있는 정보(IP 등)는 저장하지 않아
         날을 넘어 같은 사람인지는 알 수 없습니다. 검색 로봇과 관리자 화면은 세지 않고, 기록은 2년 보관합니다.
       </p>
-    </div>
-  );
-}
-
-function Tile({ label, value, hint }: { label: string; value: number; hint: string }) {
-  return (
-    <div className="border-subtle bg-surface rounded-2xl border px-5 py-4">
-      <dt className="text-secondary text-xs">{label}</dt>
-      <dd className="font-display text-primary mt-1 text-3xl tabular-nums">{num(value)}</dd>
-      {hint && <dd className="text-muted text-2xs mt-1">{hint}</dd>}
-    </div>
-  );
-}
-
-function Panel({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="border-subtle bg-surface flex min-w-0 flex-col gap-4 rounded-2xl border p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-primary text-sm font-medium">{title}</h2>
-        {note && <p className="text-muted text-2xs">{note}</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-/**
- * 세로 막대 — 계열 하나. 막대 끝만 둥글게(4px), 사이 2px. 마우스 · 초점이면 위에 숫자 풍선.
- * 칸은 막대보다 넓게(칸 전체가 닿는 자리) — 가는 막대도 쉽게 짚는다.
- */
-function Bars({ items }: { items: { key: string; value: number; label: string; tip: string }[] }) {
-  const max = Math.max(1, ...items.map((i) => i.value));
-  return (
-    <div>
-      <div className="relative flex h-40 items-end gap-[2px] border-b border-[var(--border-subtle,#E5E5E5)]">
-        {/* 가로 눈금 — 절반 · 최대. 옅게 */}
-        <span aria-hidden="true" className="text-muted pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-current opacity-20" />
-        <span aria-hidden="true" className="text-muted pointer-events-none absolute -top-4 right-0 text-[10px] tabular-nums">{num(max)}</span>
-        {items.map((i) => (
-          <div key={i.key} tabIndex={0} aria-label={i.tip} className="group relative flex h-full min-w-0 flex-1 items-end outline-none">
-            <span
-              className="bg-accent group-hover:bg-accent-hover group-focus-visible:bg-accent-hover block w-full rounded-t-[4px] transition-colors duration-200"
-              style={{ height: i.value === 0 ? 0 : `max(2px, ${(i.value / max) * 100}%)` }}
-            />
-            <span
-              role="tooltip"
-              className="bg-primary text-page pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 rounded-md px-2 py-1 text-[11px] whitespace-nowrap group-hover:block group-focus-visible:block"
-            >
-              {i.tip}
-            </span>
-          </div>
-        ))}
-      </div>
-      <div aria-hidden="true" className="mt-1.5 flex gap-[2px]">
-        {items.map((i) => (
-          <span key={i.key} className="text-muted min-w-0 flex-1 text-center text-[10px] tabular-nums whitespace-nowrap">
-            {i.label}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }

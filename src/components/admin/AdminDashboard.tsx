@@ -79,7 +79,13 @@ export function AdminDashboard() {
 
       <section aria-labelledby="sales-h" className="border-subtle bg-surface rounded-2xl border p-6 md:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="sales-h" className="text-primary text-sm font-medium">매출 (결제 − 환불)</h2>
+          <div>
+            <h2 id="sales-h" className="text-primary text-sm font-medium">매출 (결제 − 환불)</h2>
+            {/* 2026-12-07 기간을 정해 보는 화면은 통계 › 주문 · 매출 */}
+            <Link href="/admin/stats/" className="text-accent mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs">
+              기간별로 보기 <ArrowRight size={12} weight="light" aria-hidden="true" />
+            </Link>
+          </div>
           <dl className="flex flex-wrap gap-8 text-sm">
             <div>
               <dt className="text-muted text-2xs">오늘</dt>
@@ -144,7 +150,7 @@ export function AdminDashboard() {
           <div className="mt-4 flex flex-col gap-1">
             <Link href="/admin/products/new/" className="text-accent min-h-11 text-xs underline underline-offset-4">새 상품 등록</Link>
             <Link href="/admin/display/" className="text-accent min-h-11 text-xs underline underline-offset-4">메인 구성 · 진열 순서</Link>
-            <Link href="/admin/stats/" className="text-accent min-h-11 text-xs underline underline-offset-4">사이즈별 판매</Link>
+            <Link href="/admin/stats/sizes/" className="text-accent min-h-11 text-xs underline underline-offset-4">사이즈별 판매</Link>
           </div>
         </section>
       </div>

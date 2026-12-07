@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 
 import { AdminPage } from "@/components/admin/AdminPage";
-import { AdminSizeStats } from "@/components/admin/AdminSizeStats";
+import { AdminSalesStats } from "@/components/admin/AdminSalesStats";
 import { StatsTabs } from "@/components/admin/StatsTabs";
 
-/** 관리자 통계 — 사이즈별 판매. */
+/** 관리자 통계 — 주문 · 매출 (2026-12-07). 기간을 정해 날짜별 매출 · 주문, 합계를 본다 */
 
 export const metadata: Metadata = {
-  title: "통계",
+  title: "주문 · 매출",
   robots: { index: false, follow: false },
 };
 
-export default function AdminStatsPage() {
+export default function AdminSalesStatsPage() {
   return (
-    <AdminPage section="stats" title="사이즈별 판매" description="어느 사이즈를 더 만들지 정하는 근거입니다. 교환·반품을 반영한 '남은 수' 로 봅니다.">
-      <StatsTabs current="sizes" />
-      <AdminSizeStats />
+    <AdminPage section="stats" title="주문 · 매출" description="기간을 정해 날짜별 매출과 주문, 합계를 봅니다. 매출은 결제 − 환불, 시간은 한국 시간입니다.">
+      <StatsTabs current="sales" />
+      <AdminSalesStats />
     </AdminPage>
   );
 }
