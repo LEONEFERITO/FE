@@ -10,7 +10,7 @@ import { signOut } from "@/lib/auth";
  * 관리자 메뉴 — 왼쪽 세로 메뉴 (2026-10-06 고객 요청: "옆에 메뉴 있고 이런 식으로").
  *
  * 매일 여는 순서대로: 대시보드 · 주문 · 교환/반품 · 상품 · 메인 배너 · 메인 구성 · 사이트 사진(하위 다섯) · 가이드 · 회원,
- * 그다음 가끔 여는 것: 통계 · 공지 · FAQ. 지금 있는 곳은 주소(pathname)로 알아내 aria-current 로 알린다 —
+ * 그다음 가끔 여는 것: 통계 · 공지 · FAQ, 맨 아래 더맨리(렌탈 · 자주 묻는 질문). 지금 있는 곳은 주소(pathname)로 알아내 aria-current 로 알린다 —
  * 페이지마다 section 을 넘기지 않아도 된다.
  *
  * 좁은 화면(lg 미만)에서는 세로 메뉴 대신 위쪽에 가로로 스크롤되는 한 줄이 된다(AdminTopNav).
@@ -44,6 +44,16 @@ const ITEMS = [
   { key: "stats", href: "/admin/stats/", label: "통계" },
   { key: "notices", href: "/admin/notices/", label: "공지사항" },
   { key: "faqs", href: "/admin/faqs/", label: "FAQ" },
+  // 2026-12-11: 같은 회사의 맞춤정장 사이트(더맨리)의 렌탈 · 자주 묻는 질문 — 더맨리 서버가 뜨기 전까지 여기서 고친다(서버 V55)
+  {
+    key: "themanly",
+    href: "/admin/themanly/rental/",
+    label: "더맨리",
+    children: [
+      { href: "/admin/themanly/rental/", label: "렌탈 수트" },
+      { href: "/admin/themanly/faq/", label: "자주 묻는 질문" },
+    ],
+  },
 ] as const;
 
 export type AdminSection = (typeof ITEMS)[number]["key"];
@@ -58,7 +68,7 @@ function activeOf(pathname: string): { key: string; child?: string } {
     }
   }
   const leaf = [...ITEMS]
-    .filter((i) => i.key !== "dashboard" && i.key !== "images" && path.startsWith(i.href))
+    .filter((i) => i.key !== "dashboard" && !("children" in i) && path.startsWith(i.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
   // /admin/display/ 하위 중 메뉴에 없는 것(진열 순서)은 메인 구성, 그 외 /admin/... 는 대시보드
   return { key: leaf?.key ?? "dashboard" };

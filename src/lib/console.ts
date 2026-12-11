@@ -190,6 +190,57 @@ export const reorderFaqs = (ids: string[]) => request<Faq[]>("PUT", "/api/admin/
 
 export const publicFaqs = () => request<Faq[]>("GET", "/api/faqs");
 
+// ── 더맨리 렌탈 · FAQ (서버 V55, 2026-12-11) ─────────────────
+// 같은 회사의 맞춤정장 사이트(더맨리) 손님 화면이 이 서버에서 읽는다. 목록 전체를 판(version)과 함께 통째로 저장한다.
+
+/** 더맨리 손님 사이트 — 관리자 화면의 «더맨리 화면 보기» */
+export const THEMANLY_SITE = "https://fe-themanly.vercel.app";
+
+export const THEMANLY_SIZES = ["S", "M", "L", "XL", "2XL", "3XL"] as const;
+export type ThemanlySize = (typeof THEMANLY_SIZES)[number];
+export type ThemanlyPiece = "TOP" | "BOTTOM";
+export const THEMANLY_PIECE_LABEL: Record<ThemanlyPiece, string> = { TOP: "상의", BOTTOM: "하의" };
+
+/** 대여 불가 기간 — 그 수트의 그 조각 · 사이즈가 나가 있는 날(시작 · 끝 포함, "2026-12-23") */
+export interface ThemanlyBlock {
+  piece: ThemanlyPiece;
+  size: ThemanlySize;
+  from: string;
+  to: string;
+}
+
+export interface ThemanlyRentalItem {
+  name: string | null;
+  image: string | null;
+  blocks: ThemanlyBlock[];
+}
+
+export interface ThemanlyRental {
+  items: ThemanlyRentalItem[];
+  version: number;
+  updatedAt: string;
+}
+
+export interface ThemanlyFaqGroup {
+  title: string;
+  items: { q: string; a: string }[];
+}
+
+export interface ThemanlyFaq {
+  groups: ThemanlyFaqGroup[];
+  version: number;
+  updatedAt: string;
+}
+
+export const THEMANLY_LIMITS = { suits: 40, blocks: 300, name: 80, groups: 10, groupItems: 40, title: 60, q: 200, a: 3000 } as const;
+
+export const themanlyRental = () => request<ThemanlyRental>("GET", "/api/admin/themanly/rental");
+export const saveThemanlyRental = (version: number, items: ThemanlyRentalItem[]) =>
+  request<ThemanlyRental>("PUT", "/api/admin/themanly/rental", { version, items });
+export const themanlyFaq = () => request<ThemanlyFaq>("GET", "/api/admin/themanly/faq");
+export const saveThemanlyFaq = (version: number, groups: ThemanlyFaqGroup[]) =>
+  request<ThemanlyFaq>("PUT", "/api/admin/themanly/faq", { version, groups });
+
 // ── 메인 WHY 구간 ───────────────────────────────────────────
 
 export interface WhyAdminItem {
